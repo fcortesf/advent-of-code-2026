@@ -52,7 +52,7 @@ fn part1(content: &str) -> i32 {
 
     let robot_objetives = content
         .chars()
-        .map(|c| color_to_value(c))
+        .map(color_to_value)
         .collect::<Vec<_>>();
 
     for next_objetive in robot_objetives {
