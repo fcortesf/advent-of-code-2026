@@ -44,13 +44,13 @@ fn locate_top_product(input_content: &str, comparator: impl Fn(&(&String, &i32),
         .collect::<Vec<_>>();
 
 
-    return most_repeated_id.iter().product();
+    most_repeated_id.iter().product()
 }
 
 fn part1(input_content: &str) -> i64 {
-    return locate_top_product(input_content, |a, b| b.1.cmp(a.1));
+    locate_top_product(input_content, |a, b| b.1.cmp(a.1))
 }
 
 fn part2(input_content: &str) -> i64 {
-    return locate_top_product(input_content, |a, b| a.1.cmp(b.1));
+    locate_top_product(input_content, |a, b| a.1.cmp(b.1))
 }
