@@ -1,7 +1,6 @@
-use std::{collections::HashMap, cmp::Ordering, fs, env};
+use std::{cmp::Ordering, collections::HashMap, env, fs};
 fn main() {
-    let contents = fs::read_to_string("inputs/day01.txt")
-        .expect("Failed to read input file");
+    let contents = fs::read_to_string("inputs/day01.txt").expect("Failed to read input file");
 
     let arg = env::args().nth(1);
 
@@ -22,11 +21,13 @@ fn main() {
     }
 }
 
-fn locate_top_product(input_content: &str, comparator: impl Fn(&(&String, &i32), &(&String, &i32)) -> Ordering) -> i64 {
+fn locate_top_product(
+    input_content: &str,
+    comparator: impl Fn(&(&String, &i32), &(&String, &i32)) -> Ordering,
+) -> i64 {
     let mut count_map: HashMap<String, i32> = HashMap::new();
 
-    let elf_inventory_id = input_content
-        .lines();
+    let elf_inventory_id = input_content.lines();
 
     for id in elf_inventory_id {
         *count_map.entry(id.to_string()).or_insert(0) += 1;
@@ -41,7 +42,6 @@ fn locate_top_product(input_content: &str, comparator: impl Fn(&(&String, &i32),
     let most_repeated_id = top3
         .map(|(id, _)| id.parse::<i64>().unwrap())
         .collect::<Vec<_>>();
-
 
     most_repeated_id.iter().product()
 }
