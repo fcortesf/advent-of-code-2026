@@ -38,7 +38,7 @@ fn color_to_value(color: char) -> i32 {
 }
 
 fn get_distance(current_position: i32, objetive_position: i32) -> i32  {
-
+    // Next time: (objective - current - 1).rem_euclid(COMPLETE_STEP) + 1. Learn: rem_euclid vs %
     let mut next_position = objetive_position;
     if current_position >= objetive_position {
         next_position += COMPLETE_STEP;
@@ -52,8 +52,7 @@ fn part1(content: &str) -> i32 {
 
     let robot_objetives = content
         .chars()
-        .map(color_to_value)
-        .collect::<Vec<_>>();
+        .map(color_to_value);
 
     for next_objetive in robot_objetives {
         travelled_distance += get_distance(current_position, next_objetive);
@@ -71,8 +70,7 @@ fn part2(content: &str) -> i32 {
     let mut next_objetive: i32;
 
     let robot_objetives = content
-        .chars()
-        .collect::<Vec<_>>();
+        .chars();
 
     for objetive in robot_objetives {
         *count_map.entry(objetive).or_insert(0) += 1;

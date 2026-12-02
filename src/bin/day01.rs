@@ -26,8 +26,7 @@ fn locate_top_product(input_content: &str, comparator: impl Fn(&(&String, &i32),
     let mut count_map: HashMap<String, i32> = HashMap::new();
 
     let elf_inventory_id = input_content
-        .lines()
-        .collect::<Vec<_>>();
+        .lines();
 
     for id in elf_inventory_id {
         *count_map.entry(id.to_string()).or_insert(0) += 1;
