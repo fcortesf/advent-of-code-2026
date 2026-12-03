@@ -1,9 +1,8 @@
 use std::{cmp::Reverse, collections::HashMap, env, fs};
+
 const COMPLETE_STEP: i32 = 6;
 
 fn main() {
-    println!("Hello World");
-
     let contents = fs::read_to_string("inputs/day02.txt").expect("Failed to read input file");
     let arg = env::args().nth(1);
 
