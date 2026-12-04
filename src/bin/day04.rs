@@ -3,6 +3,7 @@ use std::fs;
 fn main() {
     let contents = fs::read_to_string("inputs/day04.txt").expect("Failed to read input file");
     println!("Part 1: {}", part1(&contents));
+    println!("Part 2: {}", part2(&contents));
 }
 
 fn part1(content: &str) -> usize {
@@ -10,6 +11,12 @@ fn part1(content: &str) -> usize {
         .lines()
         .map(eval_barcode)
         .sum()
+}
+
+fn part2(content: &str) -> usize {
+    let barcode: String = content.lines().collect();
+
+    eval_barcode(&barcode)
 }
 
 fn eval_barcode(barcode: &str) -> usize {
