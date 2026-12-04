@@ -37,7 +37,7 @@ fn part2(content: &str) -> usize {
 fn eval_barcode(barcode: &str) -> usize {
     for i in 1..=barcode.len() {
         let instructions = &barcode[..i];
-        if instructions_meet_barcode(&instructions, &barcode) {
+        if instructions_meet_barcode(instructions, barcode) {
             return instructions.len();
         }
     }
