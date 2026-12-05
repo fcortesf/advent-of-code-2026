@@ -68,7 +68,7 @@ fn explore_tree_level_without_limit(
     generated_numbers: &mut HashSet<u64>, 
     current_tree_level: &HashSet<u64>,
 ) -> HashSet<u64> {
-    explore_tree_level(&buttons, generated_numbers, current_tree_level, u64::MAX)
+    explore_tree_level(buttons, generated_numbers, current_tree_level, u64::MAX)
 }
 
 fn explore_number(
@@ -80,7 +80,7 @@ fn explore_number(
     let mut explored_numbers: HashSet<u64> = HashSet::new();
 
     for button in buttons {
-        let value = apply_button(value, &button);
+        let value = apply_button(value, button);
 
         if !generated_numbers.contains(&value) && value <= limit {
             explored_numbers.insert(value);
