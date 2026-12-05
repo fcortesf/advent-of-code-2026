@@ -24,7 +24,7 @@ fn part1(content: &str) -> u64 {
     let mut current_tree_level: HashSet<u64> = HashSet::from([0]);
 
     for _ in 0..3 {
-        current_tree_level = explore_tree_level(&buttons, &mut generated_numbers, &current_tree_level);
+        current_tree_level = explore_tree_level_without_limit(&buttons, &mut generated_numbers, &current_tree_level);
     }
 
     generated_numbers.iter().sum()
@@ -34,28 +34,38 @@ fn explore_tree_level(
     buttons: &Vec<Button>, 
     generated_numbers: &mut HashSet<u64>, 
     current_tree_level: &HashSet<u64>,
+    limit: u64,
 ) -> HashSet<u64> {
     let mut next_tree_level: HashSet<u64> = HashSet::new();
 
     for value in current_tree_level {
-        let generated_values = explore_number(*value, &*generated_numbers, buttons);
+        let generated_values = explore_number(*value, generated_numbers, buttons, limit);
         next_tree_level.extend(&generated_values);
         generated_numbers.extend(&generated_values);
     }
     next_tree_level
 }
 
+fn explore_tree_level_without_limit(
+    buttons: &Vec<Button>, 
+    generated_numbers: &mut HashSet<u64>, 
+    current_tree_level: &HashSet<u64>,
+) -> HashSet<u64> {
+    explore_tree_level(&buttons, generated_numbers, current_tree_level, u64::MAX)
+}
+
 fn explore_number(
     value: u64, 
     generated_numbers: &HashSet<u64>, 
     buttons: &Vec<Button>,
+    limit: u64,
 ) -> HashSet<u64> {
     let mut explored_numbers: HashSet<u64> = HashSet::new();
 
     for button in buttons {
         let value = apply_button(value, &button);
 
-        if !generated_numbers.contains(&value) && !explored_numbers.contains(&value) {
+        if !generated_numbers.contains(&value) && value <= limit {
             explored_numbers.insert(value);
         }
     }
