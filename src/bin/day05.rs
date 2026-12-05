@@ -24,21 +24,32 @@ fn part1(content: &str) -> u64 {
     let mut current_tree_level: HashSet<u64> = HashSet::from([0]);
 
     for _ in 0..3 {
-        let mut next_tree_level: HashSet<u64> = HashSet::new();
-
-        for value in &current_tree_level {
-            let generated_values = explore_number(*value, &generated_numbers, &buttons);
-            next_tree_level.extend(&generated_values);
-            generated_numbers.extend(&generated_values);
-        }
-
-        current_tree_level = next_tree_level;
+        current_tree_level = explore_tree_level(&buttons, &mut generated_numbers, &current_tree_level);
     }
 
     generated_numbers.iter().sum()
 }
 
-fn explore_number(value: u64, generated_numbers: &HashSet<u64>, buttons: &Vec<Button> ) -> HashSet<u64> {
+fn explore_tree_level(
+    buttons: &Vec<Button>, 
+    generated_numbers: &mut HashSet<u64>, 
+    current_tree_level: &HashSet<u64>,
+) -> HashSet<u64> {
+    let mut next_tree_level: HashSet<u64> = HashSet::new();
+
+    for value in current_tree_level {
+        let generated_values = explore_number(*value, &*generated_numbers, buttons);
+        next_tree_level.extend(&generated_values);
+        generated_numbers.extend(&generated_values);
+    }
+    next_tree_level
+}
+
+fn explore_number(
+    value: u64, 
+    generated_numbers: &HashSet<u64>, 
+    buttons: &Vec<Button>,
+) -> HashSet<u64> {
     let mut explored_numbers: HashSet<u64> = HashSet::new();
 
     for button in buttons {
