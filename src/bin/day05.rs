@@ -12,6 +12,7 @@ enum Button {
 fn main() {
     let contents = fs::read_to_string("inputs/day05.txt").expect("Failed to read input file");
     println!("Part 1: {}", part1(&contents));
+    println!("Part 2: {}", part2(&contents));
 }
 
 fn part1(content: &str) -> u64 {
@@ -25,6 +26,22 @@ fn part1(content: &str) -> u64 {
 
     for _ in 0..3 {
         current_tree_level = explore_tree_level_without_limit(&buttons, &mut generated_numbers, &current_tree_level);
+    }
+
+    generated_numbers.iter().sum()
+}
+
+fn part2(content: &str) -> u64 {
+    let buttons: Vec<Button> = content
+        .split_whitespace()
+        .map(parse_button)
+        .collect();
+
+    let mut generated_numbers: HashSet<u64> = HashSet::from([0]);
+    let mut current_tree_level: HashSet<u64> = HashSet::from([0]);
+
+    while !current_tree_level.is_empty(){
+        current_tree_level = explore_tree_level(&buttons, &mut generated_numbers, &current_tree_level, 9999);
     }
 
     generated_numbers.iter().sum()
