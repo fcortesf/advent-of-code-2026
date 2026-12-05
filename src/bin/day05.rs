@@ -1,4 +1,4 @@
-use std::{collections::HashSet, fs};
+use std::{collections::HashSet, env, fs};
 
 enum Button {
     Append(u64),
@@ -11,8 +11,23 @@ enum Button {
 
 fn main() {
     let contents = fs::read_to_string("inputs/day05.txt").expect("Failed to read input file");
-    println!("Part 1: {}", part1(&contents));
-    println!("Part 2: {}", part2(&contents));
+    let arg = env::args().nth(1);
+    
+    match arg.as_deref() {
+        Some("part1") => {
+            println!("Part 1: {}", part1(&contents));
+        }
+        Some("part2") => {
+            println!("Part 2: {}", part2(&contents));
+        }
+        None => {
+            println!("Part 1: {}", part1(&contents));
+            println!("Part 2: {}", part2(&contents));
+        }
+        Some(other) => {
+            eprintln!("Unknown argument: {other}");
+        }
+    }
 }
 
 fn part1(content: &str) -> u64 {
