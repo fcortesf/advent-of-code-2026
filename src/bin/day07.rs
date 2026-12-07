@@ -55,7 +55,6 @@ fn main() {
     println!("Part 1 alternative: {:?} - {:?}", 
         alternative_result, alternative_elapsed);
 
-    println!("Part 2: {:?}", part2(&contents));
 }
 
 fn part1(content: &str) -> Coordinates {
@@ -70,17 +69,6 @@ fn part1_alternative(content: &str) -> Coordinates {
     let instructions = parse_instructions(content);
 
     resolve_location("SHOVEL", &instructions).unwrap()
-}
-
-fn part2(content: &str) -> Coordinates {
-    let initial_instructions = parse_instructions(content);
-    let instructions = expand_instructions(&initial_instructions);
-
-    let lava_map = build_complete_map(&instructions);
-
-    *lava_map.get("X").unwrap()
-
-    //resolve_location("X", &instructions).unwrap()
 }
 
 fn build_complete_map(instructions: &Instructions) -> HashMap<String, Coordinates> {
@@ -191,26 +179,6 @@ fn parse_instructions(content: &str) -> Instructions {
     }
 
     instructions
-}
-
-fn expand_instructions(instructions: &Instructions) -> Instructions {
-    let mut expanded = instructions.clone();
-
-    for (target, actions) in instructions {
-        for action in actions {
-            if let Action::From(offset, origin) = action {
-                expanded
-                    .entry(origin.clone())
-                    .or_default()
-                    .push(Action::From(
-                        (-offset.0, -offset.1),
-                        target.clone(),
-                    ));
-            }
-        }
-    }
-
-    expanded
 }
 
 fn parse_coordinates(input: &str) -> Coordinates {
