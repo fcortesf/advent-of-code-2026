@@ -1,7 +1,9 @@
 use std::{collections::{HashMap, HashSet}, fs, time::Instant};
 
 type Coordinates = (i32, i32);
+type Instructions = HashMap<String, Vec<Action>>;
 
+#[derive(Clone)]
 enum Action {
     At(Coordinates),
     From(Coordinates, String),
@@ -52,6 +54,8 @@ fn main() {
 
     println!("Part 1 alternative: {:?} - {:?}", 
         alternative_result, alternative_elapsed);
+
+    println!("Part 2: {:?}", part2(&contents));
 }
 
 fn part1(content: &str) -> Coordinates {
@@ -60,25 +64,35 @@ fn part1(content: &str) -> Coordinates {
     let lava_map = build_complete_map(&instructions);
 
     *lava_map.get("SHOVEL").unwrap()
-
 }
 
 fn part1_alternative(content: &str) -> Coordinates {
     let instructions = parse_instructions(content);
 
     resolve_location("SHOVEL", &instructions).unwrap()
-
 }
 
-fn build_complete_map(instructions: &HashMap<String, Action>) -> HashMap<String, Coordinates> {
+fn part2(content: &str) -> Coordinates {
+    let initial_instructions = parse_instructions(content);
+    let instructions = expand_instructions(&initial_instructions);
+
+    let lava_map = build_complete_map(&instructions);
+
+    *lava_map.get("X").unwrap()
+
+    //resolve_location("X", &instructions).unwrap()
+}
+
+fn build_complete_map(instructions: &Instructions) -> HashMap<String, Coordinates> {
     let mut known_locations = HashMap::new();
     let mut previous_count: usize;
 
     loop {
         previous_count = known_locations.len();
-        for (key, action) in instructions {
+        for (key, actions) in instructions {
             if !known_locations.contains_key(key)
-                && let Some(solved) = action.resolve(&known_locations)
+                && let Some(solved) = actions.iter()
+                    .find_map(|action| action.resolve(&known_locations))
             {
                 known_locations.insert(key.clone(), solved);
             }
@@ -92,7 +106,7 @@ fn build_complete_map(instructions: &HashMap<String, Action>) -> HashMap<String,
     known_locations
 }
 
-fn resolve_location(target: &str, instructions: &HashMap<String, Action>) -> Option<Coordinates> {
+fn resolve_location(target: &str, instructions: &Instructions) -> Option<Coordinates> {
     let mut known_locations = HashMap::new();
     let mut visiting = HashSet::new();
 
@@ -101,7 +115,7 @@ fn resolve_location(target: &str, instructions: &HashMap<String, Action>) -> Opt
 
 fn resolve_location_recursive(
     target: &str,
-    instructions: &HashMap<String, Action>,
+    instructions: &Instructions,
     known_locations: &mut HashMap<String, Coordinates>,
     visiting: &mut HashSet<String>,
 ) -> Option<Coordinates> {
@@ -109,24 +123,37 @@ fn resolve_location_recursive(
         return Some(*position);
     }
 
-    let target_instruction = instructions.get(target)?;
-
-    if target_instruction.dependencies().is_empty() {
-        return target_instruction.resolve(known_locations);
-    }
+    let actions = instructions.get(target)?;
 
     if !visiting.insert(target.to_string()) {
         return None;
     }
 
-    for dependency in target_instruction.dependencies() {
-        let position =
-            resolve_location_recursive(dependency, instructions, known_locations, visiting)?;
+    for action in actions {
+        let dependencies_solved = action.dependencies()
+            .into_iter()
+            .all(|dependency| {
+                resolve_location_recursive(
+                    dependency,
+                    instructions,
+                    known_locations,
+                    visiting,
+                ).is_some()
+            });
 
-        known_locations.insert(dependency.to_string(), position);
+        if dependencies_solved
+            && let Some(position) = action.resolve(known_locations)
+        {
+            known_locations.insert(target.to_string(), position);
+            visiting.remove(target);
+
+            return Some(position);
+        }
     }
 
-    target_instruction.resolve(known_locations)
+    visiting.remove(target);
+
+    None
 }
 
 fn from_point(offset: Coordinates, origin: Coordinates) -> Coordinates {
@@ -137,8 +164,8 @@ fn between(point_a: Coordinates, point_b: Coordinates) -> Coordinates {
     ((point_a.0 + point_b.0) / 2, (point_a.1 + point_b.1) / 2)
 }
 
-fn parse_instructions(content: &str) -> HashMap<String, Action> {
-    let mut instructions = HashMap::new();
+fn parse_instructions(content: &str) -> Instructions {
+    let mut instructions: HashMap<String, Vec<Action>> = Instructions::new();
 
     for line in content.lines().filter(|line| !line.trim().is_empty()) {
         let (target, instruction) = line.split_once(" is ").unwrap();
@@ -157,10 +184,33 @@ fn parse_instructions(content: &str) -> HashMap<String, Action> {
             Action::From(parse_coordinates(offset), origin.to_string())
         };
 
-        instructions.insert(target.to_string(), action);
+        instructions
+            .entry(target.to_string())
+            .or_default()
+            .push(action);
     }
 
     instructions
+}
+
+fn expand_instructions(instructions: &Instructions) -> Instructions {
+    let mut expanded = instructions.clone();
+
+    for (target, actions) in instructions {
+        for action in actions {
+            if let Action::From(offset, origin) = action {
+                expanded
+                    .entry(origin.clone())
+                    .or_default()
+                    .push(Action::From(
+                        (-offset.0, -offset.1),
+                        target.clone(),
+                    ));
+            }
+        }
+    }
+
+    expanded
 }
 
 fn parse_coordinates(input: &str) -> Coordinates {
