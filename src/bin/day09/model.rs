@@ -1,5 +1,5 @@
 pub type Coordinates = (i32, i32);
-#[derive(PartialEq, Eq)]
+#[derive(PartialEq, Eq, Clone, Copy)]
 pub enum Pipe {
     Obstruction,
     DamagedTrace,
@@ -11,7 +11,7 @@ pub enum Pipe {
     CornerJ,
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(PartialEq, Eq, Clone, Copy)]
 pub enum Direction {
     Up,
     Down,
@@ -84,6 +84,50 @@ impl Pipe {
             Pipe::CornerL => 11,
             Pipe::CornerJ => 13,
         }
+    }
+
+    pub fn fit_without_closing_loop(
+        &self,
+        board: &[Vec<Pipe>],
+        origin: Coordinates,
+        total_pipes: usize,
+    ) -> bool {
+        self.fit(board, origin) && !self.closes_partial_loop(board, origin, total_pipes)
+    }
+
+    fn closes_partial_loop(
+        &self,
+        board: &[Vec<Pipe>],
+        origin: Coordinates,
+        total_pipes: usize,
+    ) -> bool {
+        let connections = self.possible_connections();
+
+        let mut direction = connections[0];
+        let mut current = direction.move_from(origin);
+        let mut visited = 1;
+
+        while current != origin {
+            let (x, y) = current;
+
+            let pipe = &board[y as usize][x as usize];
+
+            if *pipe == Pipe::DamagedTrace {
+                return false;
+            }
+
+            visited += 1;
+
+            direction = pipe
+                .possible_connections()
+                .into_iter()
+                .find(|d| *d != direction.opposite())
+                .expect("Invalid circuit");
+
+            current = direction.move_from(current);
+        }
+
+        visited < total_pipes
     }
 }
 
