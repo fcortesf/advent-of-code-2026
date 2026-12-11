@@ -32,7 +32,7 @@ impl Distance for Coordinates {
 
 fn main() {
     let content = fs::read_to_string("inputs/day10.txt").expect("Failed to read input file");
-    println!("Part 1: {}", part2(&content));
+    println!("Part 2: {}", part2(&content));
 }
 
 fn part2(content: &str) -> usize {
