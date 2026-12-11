@@ -14,6 +14,8 @@ use std::{
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 struct Candidate {
     score: i32,
+    total_distance: i32,
+    min_distance: i32,
     steps: usize,
     positions: Vec<Coordinates>,
 }
@@ -67,11 +69,11 @@ fn find_shortest_path(
     let mut candidates: BinaryHeap<Reverse<Candidate>> = BinaryHeap::new();
     let mut explored_positions: HashSet<Vec<Coordinates>> = HashSet::new();
 
-    candidates.push(Reverse(Candidate {
-        score: score(start_positions, target_positions, 0),
-        steps: 0,
-        positions: start_positions.clone(),
-    }));
+    candidates.push(Reverse(build_candidate(
+        start_positions.clone(),
+        target_positions,
+        0,
+    )));
 
     while let Some(Reverse(candidate)) = candidates.pop() {
         if candidate.positions == *target_positions {
@@ -82,33 +84,52 @@ fn find_shortest_path(
             continue;
         }
 
-        if explored_positions.len() % 100_000 == 0 {
-            println!(
-                "Explored: {} | Pending: {} | Steps: {} | Score: {}",
-                explored_positions.len(),
-                candidates.len(),
-                candidate.steps,
-                candidate.score
-            );
-        }
-
         for direction in Direction::ALL {
             let new_positions: Vec<Coordinates> = candidate
                 .positions
                 .iter()
                 .enumerate()
-                .map(|(i, &position)| movement(position, direction, &boards[i]).unwrap_or(position))
+                .map(|(i, &position)| {
+                    movement(position, direction, &boards[i])
+                        .unwrap_or(position)
+                })
                 .collect();
 
             if !explored_positions.contains(&new_positions) {
-                candidates.push(Reverse(Candidate {
-                    score: score(&new_positions, target_positions, candidate.steps + 1),
-                    steps: candidate.steps + 1,
-                    positions: new_positions,
-                }));
+                candidates.push(Reverse(build_candidate(
+                    new_positions,
+                    target_positions,
+                    candidate.steps + 1,
+                )));
             }
         }
     }
 
     panic!("No solution")
+}
+
+fn build_candidate(
+    positions: Vec<Coordinates>,
+    targets: &[Coordinates],
+    steps: usize,
+) -> Candidate {
+    let mut max_distance = 0;
+    let mut total_distance = 0;
+    let mut min_distance = i32::MAX;
+
+    for (position, target) in positions.iter().zip(targets.iter()) {
+        let distance = position.distance(*target);
+
+        max_distance = max_distance.max(distance);
+        total_distance += distance;
+        min_distance = min_distance.min(distance);
+    }
+
+    Candidate {
+        score: max_distance + steps as i32,
+        total_distance,
+        min_distance,
+        steps,
+        positions,
+    }
 }
