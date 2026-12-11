@@ -19,10 +19,17 @@ pub enum Direction {
 }
 
 impl Tile {
+    pub fn is_goal(&self) -> bool {
+        match self {
+            Tile::Crystal | Tile::Robot | Tile::Path => false,
+            Tile::Shelter => true,
+        }
+    }
+
     pub fn is_transitable(&self) -> bool {
         match self {
             Tile::Crystal => false,
-            Tile::Robot | Tile::Shelter | Tile::Path => true,
+            Tile::Shelter | Tile::Path | Tile::Robot => true,
         }
     }
 }
@@ -56,6 +63,10 @@ pub fn movement(
     direction: Direction,
     board: &[Vec<Tile>],
 ) -> Option<Coordinates> {
+    let (x, y) = origin;
+    if board[y as usize][x as usize].is_goal() {
+        return None;
+    }
     let destination = direction.move_from(origin);
     let (dx, dy) = destination;
 
